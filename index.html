@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>MUDSAINTS</title>
-<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#120c0b">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#120c0b">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'unsafe-inline';style-src 'unsafe-inline';font-src data:;base-uri 'none';form-action 'none'">
 <meta property="og:title" content="MUDSAINTS"><meta property="og:description" content="Private page">
 <meta name="apple-mobile-web-app-title" content="MUDSAINTS"><meta name="application-name" content="MUDSAINTS">
@@ -65,8 +65,8 @@ tr.t td{font-weight:700;border:0}
 .b i{display:block;height:14px;background:var(--or);border-radius:0 4px 4px 0;min-width:2px}
 footer{color:var(--dim);font-size:14px;padding:28px 0 50px}
 </style></head><body>
-<header><div class="in"><img src="logo.png" width="624" height="70" alt="MUDSAINTS"><h1>Orders and money</h1>
-<div id="todo"></div><p id="saved">Loading the numbers…</p></div></header>
+<header><div class="in"><img src="logo.png" width="624" height="70" alt="MUDSAINTS"><h1>&nbsp;</h1>
+<div id="todo"></div><p id="saved"></p></div></header>
 <div id="bar"><div class="in"><nav aria-label="Pages"><a href="#" data-p="orders">Orders</a><a href="#" data-p="supplier">Supplier</a><a href="#" data-p="expenses">Expenses</a><a href="#" data-p="profit">Profit</a></nav>
 <div id="find"><input id="q" type="search" autocomplete="off" aria-label="Search"><button id="x" aria-label="Clear search" hidden>×</button></div></div></div>
 <main class="in"><div class="chips" id="chips"></div><div id="out"></div></main>
@@ -96,7 +96,7 @@ const order=o=>{const s=S[o.id],ph=o.phone.split('/').map(p=>p.trim()).filter(Bo
  return `<details class="card" name="o"><summary><span class="nm"><span class="no">${esc(num(o.id))}</span>${esc(o.name)}</span><span class="amt">${free(o)?'Free':usd(o.total)}</span>
 <span class="sub">${o.qty>1?o.qty+' hoodies, ':''}${esc(o.size)}, ${esc(o.color)} · ${esc(o.area)} · ${day(o.date,{day:'numeric',month:'short'})}</span>
 <span class="tags">${gone(o)?`<span class="tag">${esc(o.status)}</span>`:T(!o.paid,'Customer not paid',free(o)?'Free hoodie':'Customer paid')+T(o.status==='Pending','To deliver',esc(o.status))+T(!s||!s.paid,'Supplier not paid','Supplier paid')}</span></summary>
-<div class="more">${dl([['Phone',o.phone],['Design',o.design],['Notes',o.notes],['Area',o.area],['Date',day(o.date)],['Came from',o.channel],['Hoodie',o.hoodie],['Price',usd(o.price)+(o.qty>1?' × '+o.qty:'')],['Discount',o.discount?'-'+usd(o.discount):''],['Total',usd(o.total)+(o.paid?(o.payment?', paid by '+o.payment.toLowerCase():''):', not paid')],['Delivery fee',o.delivery?usd(o.delivery)+' to the driver':''],['Supplier',s?usd(s.cost)+(s.paid?', paid '+day(s.date)+(s.method?' by '+s.method:''):', not paid yet'):'Not in the supplier list yet'],['Profit',usd(o.profit)],['Split','Elie '+usd(o.elie)+', Anthony '+usd(o.anthony)]])}
+<div class="more">${dl([['Phone',o.phone],['Design',o.design],['Notes',o.notes],['Area',o.area],['Date',day(o.date)],['Came from',o.channel],['Hoodie',o.hoodie],['Price',usd(o.price)+(o.qty>1?' × '+o.qty:'')],['Discount',o.discount?'-'+usd(o.discount):''],['Total',usd(o.total)+(o.paid?(o.payment?', paid by '+o.payment.toLowerCase():''):', not paid')],['Delivery fee',o.delivery?usd(o.delivery)+' to the driver':''],['Supplier',s?usd(s.cost)+(s.paid?', paid '+day(s.date)+(s.method?' by '+s.method:''):', not paid yet'):'Not in the supplier list yet'],['Profit',usd(o.profit)],['Split',D.partners.map((p,i)=>p[0].split(' ')[0]+' '+usd([o.elie,o.anthony][i])).join(', ')]])}
 <div class="act">${ph.map(p=>(wa(p)?`<a href="https://wa.me/${wa(p)}" target="_blank" rel="noopener">WhatsApp${ph.length>1?' '+esc(p):''}</a>`:'')+`<button data-copy="${esc(p)}">Copy ${ph.length>1?esc(p):'phone'}</button>`).join('')}</div></div></details>`};
 const none='<p class="none">Nothing found. Try another word, or clear the search and pick All.</p>';
 const tbl=(h,rows,tot)=>`<table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}${tot?`<tr class="t">${tot.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`:''}</tbody></table>`;
@@ -138,7 +138,7 @@ const load=async()=>{if(!key)return lock('');let r;
  if(r===last)return;let d;
  try{const b=b64(r),k=await crypto.subtle.importKey('raw',b64(key+'='),'AES-GCM',false,['decrypt']);
  d=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12))))}catch{try{localStorage.removeItem('mudkey')}catch{}return lock('This link is old or not complete.')}
- last=r;D=d;S={};d.supplier.forEach(s=>S[s.id]=s);
+ last=r;D=d;document.querySelector('h1').textContent='Orders and money';S={};d.supplier.forEach(s=>S[s.id]=s);
  const n=d.orders.filter(o=>o.status==='Pending').length;
  $('todo').innerHTML=[['orders unpaid',usd(d.top['STILL TO COLLECT']),'to collect from customers'],['supplier unpaid',usd(d.top['OWED TO SUPPLIER']),'to pay the supplier'],['orders deliver',n,n===1?'order to deliver':'orders to deliver']].map(r=>`<button data-go="${r[0]}"><span class="big">${r[1]}</span>${r[2]}</button>`).join('');
  $('saved').textContent='Numbers from the Excel saved on '+new Date(d.saved).toLocaleString('en-GB',{timeZone:'Asia/Beirut',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
