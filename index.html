@@ -109,7 +109,7 @@ const order=o=>{const ph=o.phone.split('/').map(p=>p.trim()).filter(Boolean);
 const none='<p class="none">Nothing found. Try another word, or clear the search and pick All.</p>';
 const tbl=(h,rows,tot)=>`<table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}${tot?`<tr class="t">${tot.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`:''}</tbody></table>`;
 const bars=(l,f)=>{const m=Math.max(...l.map(r=>r[1]),1);return l.filter(r=>r[1]).map(r=>`<div class="b"><span>${esc(r[0])}</span><i style="width:${Math.max(0,r[1])/m*100}%"></i><b>${f(r)}</b></div>`).join('')};
-const colors=[['black','Black'],['charcoal','Charcoal'],['navy','Navy Blue'],['burgundy','Burgundy'],['beige','Beige'],['offwhite','Off White']];
+const colors=[['black','Black'],['charcoal','Charcoal'],['navy','Navy Blue'],['burgundy','Burgundy'],['beige','Beige'],['offwhite','White']];
 const V={
 colors(){return '<h2>Hoodie colors</h2><div id="cols">'+colors.map(c=>`<button aria-expanded="false"><img src="color-${c[0]}.jpg" width="864" height="1080" alt="${c[1]} hoodie"><span>${c[1]}</span></button>`).join('')+'</div>'},
 orders(l){return `<p class="sum">${pl(l.length,'order')}, ${pl(sum(l.filter(o=>!gone(o)),'qty'),'hoodie')}, ${usd(sum(l.filter(o=>!gone(o)),'total'))}</p>`+(l.length?[...l].sort((a,b)=>b.id.localeCompare(a.id,'en',{numeric:true})).map(order).join(''):none)},
