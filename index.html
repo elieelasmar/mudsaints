@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>MUDSAINTS</title>
-<meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#120c0b">
+<meta name="build" content="4132ca73ce7c"><meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#120c0b">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'unsafe-inline';style-src 'unsafe-inline';font-src data:;base-uri 'none';form-action 'none'">
 <meta property="og:title" content="MUDSAINTS"><meta property="og:description" content="Private page">
 <meta name="apple-mobile-web-app-title" content="MUDSAINTS"><meta name="application-name" content="MUDSAINTS">
@@ -157,5 +157,10 @@ const load=async()=>{if(!key)return lock('');let r;
  $('todo').innerHTML=[['orders unpaid',usd(d.top['STILL TO COLLECT']),'to collect from customers'],['orders deliver',n,n===1?'order to deliver':'orders to deliver']].map(r=>`<button data-go="${r[0]}"><span class="big">${r[1]}</span>${r[2]}</button>`).join('');
  $('saved').textContent='Numbers from the Excel saved on '+new Date(d.saved).toLocaleString('en-GB',{timeZone:'Asia/Beirut',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
  draw()};
-load();document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+// Phones keep an old copy of the page: compare with the live one, and reload once when it changed.
+const ver=t=>(/name="build" content="(\w+)"/.exec(t)||[])[1],mine=document.querySelector('meta[name=build]').content;
+const fresh=async()=>{try{const v=ver(await(await fetch(location.pathname,{cache:'reload'})).text());
+ if(v&&v!==mine&&sessionStorage.tried!==v){sessionStorage.tried=v;location.reload()}}catch{}};
+const wake=()=>{if(!document.hidden){load();fresh()}};
+wake();document.addEventListener('visibilitychange',wake);addEventListener('pageshow',e=>{if(e.persisted)wake()});setInterval(wake,300000);
 }</script></body></html>
