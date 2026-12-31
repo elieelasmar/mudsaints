@@ -29,7 +29,7 @@ h2{font:700 25px/1.1 "Barlow Condensed",Barlow,sans-serif;margin:30px 0 10px}
 button,input,select{font-family:inherit;cursor:pointer}input{cursor:text}
 :focus-visible{outline:3px solid var(--or);outline-offset:2px}
 #bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-block:6px 10px}
-nav{display:flex;justify-content:space-between}
+nav{position:relative;display:flex;justify-content:space-between}
 nav a{padding:0 4px;font-size:clamp(14.5px,4.1vw,17px);color:var(--dim);text-decoration:none;font-weight:600;text-align:center;line-height:44px;border-bottom:3px solid transparent}
 nav a[aria-current]{color:var(--ink);border-color:var(--or)}
 #find{position:relative;margin-top:10px}
@@ -60,6 +60,10 @@ th{color:var(--dim);font-weight:400;font-size:14px;text-align:right;vertical-ali
 th,td{padding:10px 0 10px 10px;border-bottom:1px solid var(--line)}
 th:first-child,td:first-child{text-align:left;padding-left:0}
 tr.t td{font-weight:700;border:0}
+#dots{width:44px;height:47px;border:0;border-bottom:3px solid transparent;background:none;display:grid;place-content:center;gap:4px;margin-right:-8px}
+#dots i{width:5px;height:5px;border-radius:50%;background:var(--ink)}#dots.on{border-color:var(--or)}
+#menu{position:absolute;z-index:3;right:0;top:52px;min-width:170px;background:#2b1f1d;border:1px solid #6b4d45;border-radius:12px;padding:6px;box-shadow:0 10px 30px #000a}
+#menu[hidden]{display:none}#menu a{display:block;text-align:left;padding:2px 14px;border:0;border-radius:8px;font-size:17px;color:var(--ink)}#menu a[aria-current]{background:var(--bu)}
 #cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:4px}
 #cols button{border:0;padding:0;background:var(--card);border-radius:14px;overflow:hidden;color:var(--ink);font-weight:600;font-size:17px;text-align:left}
 #cols img{display:block;width:100%;height:auto;aspect-ratio:4/5}#cols span{display:block;padding:10px 12px 12px}
@@ -71,7 +75,7 @@ footer{color:var(--dim);font-size:14px;padding:28px 0 50px}
 </style></head><body>
 <header><div class="in"><img src="logo.png" width="624" height="70" alt="MUDSAINTS"><h1>&nbsp;</h1>
 <div id="todo"></div><p id="saved"></p></div></header>
-<div id="bar"><div class="in"><nav aria-label="Pages"><a href="#" data-p="orders">Orders</a><a href="#" data-p="expenses">Expenses</a><a href="#" data-p="profit">Profit</a><a href="#" data-p="supplier">Supplier</a><a href="#" data-p="colors">Colors</a></nav>
+<div id="bar"><div class="in"><nav aria-label="Pages"><a href="#" data-p="orders">Orders</a><a href="#" data-p="expenses">Expenses</a><a href="#" data-p="profit">Profit</a><a href="#" data-p="supplier">Supplier</a><button id="dots" aria-label="More" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button><div id="menu" hidden><a href="#" data-p="colors">Colors</a></div></nav>
 <div id="find"><input id="q" type="search" autocomplete="off" aria-label="Search"><button id="x" aria-label="Clear search" hidden>×</button></div></div></div>
 <main class="in"><div class="chips" id="chips"></div><div id="out"></div></main>
 <footer class="in">This page is for looking only. To change an order, change it in the Excel.</footer>
@@ -118,13 +122,17 @@ profit(){const t=D.top,p=D.partners;return `<h2>Profit so far: ${usd(t['NET PROF
 +`<div class="duo"><section><h2>Hoodies by size</h2>${bars(D.sizes,r=>r[1])}</section><section><h2>Hoodies by price</h2>${bars(D.hoodies,r=>r[1])}</section><section><h2>Sales by channel</h2>${bars(D.channels.map(c=>[c[0],c[2]]),r=>usd(r[1]))}</section></div>`}};
 const draw=()=>{const src={orders:D.orders,supplier:D.supplier,expenses:D.expenses}[page],q=(st.q[page]||'').trim(),f=st.f[page]||'all';
  document.querySelectorAll('nav a').forEach(a=>a.dataset.p===page?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
- $('find').hidden=!src;$('x').hidden=!q;
+ $('find').hidden=!src;$('dots').classList.toggle('on',page==='colors');$('x').hidden=!q;
  const c=src?Object.entries(F[page]).filter(([k,v])=>k==='all'||src.some(v[1])):[];
  $('chips').innerHTML=c.length>1?c.map(([k,v])=>`<button data-f="${k}" aria-pressed="${k===f}">${v[0]} ${src.filter(v[1]).length}</button>`).join(''):'';
  $('out').innerHTML=V[page](src?src.filter(o=>(F[page][f]||F[page].all)[1](o)&&(!q||hit(o,q))):0)};
 const route=()=>{$('q').value=st.q[page]||'';$('q').placeholder=hint[page]||'';if(D)draw()};
 const top0=()=>{const b=document.querySelector('header').offsetHeight;if(scrollY>b)scrollTo(0,b)};
 document.querySelector('nav').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();page=a.dataset.p;route();top0()});
+const menu=o=>{$('menu').hidden=!o;$('dots').setAttribute('aria-expanded',o)};
+$('dots').addEventListener('click',()=>menu($('menu').hidden));
+document.addEventListener('click',e=>{if(!e.target.closest('#dots'))menu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
 $('q').addEventListener('input',e=>{st.q[page]=e.target.value;keep();if(D)draw();top0()});
 $('x').addEventListener('click',()=>{st.q[page]=$('q').value='';keep();draw();$('q').focus()});
 $('chips').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){st.f[page]=b.dataset.f;keep();draw()}});
