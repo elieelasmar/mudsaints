@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>MUDSAINTS</title>
-<meta name="build" content="01bc09c44499"><meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#120c0b">
+<meta name="build" content="24c6942c072e"><meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#120c0b">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'unsafe-inline';style-src 'unsafe-inline';font-src data:;base-uri 'none';form-action 'none'">
 <meta property="og:title" content="MUDSAINTS"><meta property="og:description" content="Private page">
 <meta name="apple-mobile-web-app-title" content="MUDSAINTS"><meta name="application-name" content="MUDSAINTS">
@@ -45,7 +45,9 @@ nav a[aria-current]{color:var(--ink);border-color:var(--or)}
 button.card{width:100%;border:0;color:var(--ink);font:inherit;text-align:left}
 #dlg{width:min(560px,calc(100vw - 28px));max-height:min(86vh,860px);max-height:min(86dvh,860px);margin:auto;padding:0;border:1px solid #6b4d45;border-radius:18px;background:var(--card);color:var(--ink);overflow-y:auto;overscroll-behavior:contain}
 #dlg::backdrop{background:#000b}#dlg .row{padding-right:4px}
-#shut{position:sticky;top:0;float:right;z-index:1;width:48px;height:48px;margin:4px 4px 0 0;border:0;border-radius:50%;background:var(--card);color:var(--ink);font-size:28px;line-height:1}
+#dlg:focus{outline:0}
+#shut{position:sticky;top:12px;float:right;z-index:1;width:36px;height:36px;margin:12px 12px 0 12px;padding:0;border:0;border-radius:50%;background:#46312d;display:grid;place-items:center}
+#shut::after{content:"";position:absolute;inset:-6px}#shut svg{width:14px;height:14px;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round}
 body.open{overflow:hidden}
 .row{padding:13px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}
 .nm{font-weight:600;font-size:18px;line-height:1.25}.no{color:var(--or);margin-right:7px}
@@ -82,7 +84,7 @@ footer{color:var(--dim);font-size:14px;padding:28px 0 50px}
 <div id="bar"><div class="in"><nav aria-label="Pages"><a href="#" data-p="orders">Orders</a><a href="#" data-p="expenses">Expenses</a><a href="#" data-p="profit">Profit</a><a href="#" data-p="supplier">Supplier</a><button id="dots" aria-label="More" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button><div id="menu" hidden><a href="#" data-p="colors">Colors</a></div></nav>
 <div id="find"><input id="q" type="search" autocomplete="off" aria-label="Search"><button id="x" aria-label="Clear search" hidden>×</button></div></div></div>
 <main class="in"><div class="chips" id="chips"></div><div id="out"></div><div id="end"></div></main>
-<dialog id="dlg" aria-label="Order"><button id="shut" aria-label="Close">×</button><div id="det"></div></dialog>
+<dialog id="dlg" aria-label="Order" tabindex="-1" autofocus><button id="shut" aria-label="Close"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 1.5l11 11M12.5 1.5l-11 11"/></svg></button><div id="det"></div></dialog>
 <footer class="in">This page is for looking only. To change an order, change it in the Excel.</footer>
 <script>{
 const $=i=>document.getElementById(i),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -142,7 +144,7 @@ const draw=(n=STEP)=>{const src={orders:D.orders,supplier:D.supplier,expenses:D.
  $('chips').innerHTML=c.length>1?c.map(([k,v])=>`<button data-f="${k}" aria-pressed="${k===f}">${v[0]} ${src.filter(v[1]).length}</button>`).join(''):'';
  const v=V[page](src?src.filter(o=>(F[page][f]||F[page].all)[1](o)&&(!q||hit(o,q))):0),list=Array.isArray(v);
  $('out').innerHTML=list?v[0]+(v[1].length?'':none):v;rows=list?v[1]:[];one=list?v[2]:String;shown=0;more(n)};
-const open=id=>{const o=D.orders.find(x=>x.id===id);if(!o)return;$('det').innerHTML=detail(o);$('dlg').showModal();$('dlg').scrollTop=0;document.body.classList.add('open')};
+const open=id=>{const o=D.orders.find(x=>x.id===id);if(!o)return;$('det').innerHTML=detail(o);$('dlg').showModal();$('dlg').focus();$('dlg').scrollTop=0;document.body.classList.add('open')};
 const route=()=>{$('q').value=st.q[page]||'';$('q').placeholder=hint[page]||'';if(D)draw()};
 const top0=()=>{const b=document.querySelector('header').offsetHeight;if(scrollY>b)scrollTo(0,b)};
 document.querySelector('nav').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();page=a.dataset.p;route();top0()});
