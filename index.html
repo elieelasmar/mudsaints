@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>MUDSAINTS</title>
-<meta name="build" content="aa7cba0a83d6"><meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#120c0b">
+<meta name="build" content="01bc09c44499"><meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#120c0b">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'unsafe-inline';style-src 'unsafe-inline';font-src data:;base-uri 'none';form-action 'none'">
 <meta property="og:title" content="MUDSAINTS"><meta property="og:description" content="Private page">
 <meta name="apple-mobile-web-app-title" content="MUDSAINTS"><meta name="application-name" content="MUDSAINTS">
@@ -28,6 +28,7 @@ h2{font:700 25px/1.1 "Barlow Condensed",Barlow,sans-serif;margin:30px 0 10px}
 #saved{color:var(--dim);font-size:14px;margin:12px 0 0}
 button,input,select{font-family:inherit;cursor:pointer}input{cursor:text}
 :focus-visible{outline:3px solid var(--or);outline-offset:2px}
+#warn:not(:empty){background:var(--or);color:#120c0b;font-weight:600;border-radius:10px;padding:10px 12px;margin:10px 0 0}
 #bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-block:6px 10px}
 nav{position:relative;display:flex;justify-content:space-between}
 nav a{padding:0 4px;font-size:clamp(14.5px,4.1vw,17px);color:var(--dim);text-decoration:none;font-weight:600;text-align:center;line-height:44px;border-bottom:3px solid transparent}
@@ -77,7 +78,7 @@ tr.t td{font-weight:700;border:0}
 footer{color:var(--dim);font-size:14px;padding:28px 0 50px}
 </style></head><body>
 <header><div class="in"><img src="logo.png" width="624" height="70" alt="MUDSAINTS"><h1>&nbsp;</h1>
-<div id="todo"></div><p id="saved"></p></div></header>
+<div id="todo"></div><p id="saved"></p><p id="warn"></p></div></header>
 <div id="bar"><div class="in"><nav aria-label="Pages"><a href="#" data-p="orders">Orders</a><a href="#" data-p="expenses">Expenses</a><a href="#" data-p="profit">Profit</a><a href="#" data-p="supplier">Supplier</a><button id="dots" aria-label="More" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button><div id="menu" hidden><a href="#" data-p="colors">Colors</a></div></nav>
 <div id="find"><input id="q" type="search" autocomplete="off" aria-label="Search"><button id="x" aria-label="Clear search" hidden>×</button></div></div></div>
 <main class="in"><div class="chips" id="chips"></div><div id="out"></div><div id="end"></div></main>
@@ -166,15 +167,22 @@ try{if(key)localStorage.mudkey=key;else key=localStorage.mudkey}catch{}
 const lock=m=>{$('saved').textContent=m;$('bar').hidden=true;document.querySelector('footer').hidden=true;
  $('out').innerHTML='<h2>This page is locked</h2><p>Open it with the full private link from WhatsApp, or paste that link here.</p><div id="find"><input id="lk" aria-label="Private link" autocomplete="off"></div>';
  $('lk').addEventListener('input',e=>{const k=kOf(e.target.value);if(k){location.hash='k='+k;location.reload()}})};
+// Two lock formats: "v2." from the script on the computer (AES-CBC, sealed with HMAC), and the older AES-GCM.
+const unlock=async r=>{const S=crypto.subtle,raw=b64(key+'=');
+ if(!r.startsWith('v2.')){const b=b64(r);return S.decrypt({name:'AES-GCM',iv:b.slice(0,12)},await S.importKey('raw',raw,'AES-GCM',false,['decrypt']),b.slice(12))}
+ const h={name:'HMAC',hash:'SHA-256'},base=await S.importKey('raw',raw,h,false,['sign']),sub=n=>S.sign('HMAC',base,new TextEncoder().encode(n));
+ const b=b64(r.slice(3)),body=b.slice(32);
+ if(!await S.verify('HMAC',await S.importKey('raw',await sub('mac'),h,false,['verify']),b.slice(0,32),body))throw 0;
+ return S.decrypt({name:'AES-CBC',iv:body.slice(0,16)},await S.importKey('raw',await sub('enc'),'AES-CBC',false,['decrypt']),body.slice(16))};
 const load=async()=>{if(!key)return lock('');let r;
  try{r=await fetch('data.enc',{cache:'no-cache'});if(!r.ok)throw 0;r=(await r.text()).trim()}catch{if(!D)$('saved').textContent='The numbers did not load. Check your internet and open the page again.';return}
  if(r===last)return;let d;
- try{const b=b64(r),k=await crypto.subtle.importKey('raw',b64(key+'='),'AES-GCM',false,['decrypt']);
- d=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12))))}catch{try{localStorage.removeItem('mudkey')}catch{}return lock('This link is old or not complete.')}
+ try{d=JSON.parse(new TextDecoder().decode(await unlock(r)))}catch{return lock('This link is old or not complete.')}
  last=r;D=d;document.querySelector('h1').textContent='Orders and money';S={};d.orders.sort((a,b)=>b.id.localeCompare(a.id,'en',{numeric:true}));d.expenses.sort((a,b)=>b.date.localeCompare(a.date));
  const n=d.orders.filter(o=>o.status==='Pending').length;
  $('todo').innerHTML=[['orders unpaid',usd(d.top['STILL TO COLLECT']),'to collect from customers'],['orders deliver',n,n===1?'order to deliver':'orders to deliver']].map(r=>`<button data-go="${r[0]}"><span class="big">${r[1]}</span>${r[2]}</button>`).join('');
  $('saved').textContent='Numbers from the Excel saved on '+new Date(d.saved).toLocaleString('en-GB',{timeZone:'Asia/Beirut',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
+ $('warn').textContent=d.warn?'Check the Excel: '+d.warn:'';
  draw(Math.max(STEP,shown))};
 // Phones keep an old copy of the page: compare with the live one, and reload once when it changed.
 const ver=t=>(/name="build" content="(\w+)"/.exec(t)||[])[1],mine=document.querySelector('meta[name=build]').content;
