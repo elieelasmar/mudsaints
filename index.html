@@ -22,7 +22,7 @@ header img{display:block;width:min(250px,64vw);height:auto}
 h1{font-size:17px;font-weight:600;margin:8px 0 38px;text-shadow:0 1px 6px #120c0b}
 h2{font:700 25px/1.1 "Barlow Condensed",Barlow,sans-serif;margin:30px 0 10px}
 .big{font:700 34px/1 "Barlow Condensed",Barlow,sans-serif;font-variant-numeric:tabular-nums}
-#todo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#todo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 #todo button{background:var(--bu);border:0;border-radius:12px;color:var(--ink);text-align:left;padding:13px 12px;font:600 14px/1.25 Barlow,sans-serif;display:grid;gap:6px;align-content:start}
 #todo button:hover{background:#96242f}
 #saved{color:var(--dim);font-size:14px;margin:12px 0 0}
@@ -67,7 +67,7 @@ footer{color:var(--dim);font-size:14px;padding:28px 0 50px}
 </style></head><body>
 <header><div class="in"><img src="logo.png" width="624" height="70" alt="MUDSAINTS"><h1>&nbsp;</h1>
 <div id="todo"></div><p id="saved"></p></div></header>
-<div id="bar"><div class="in"><nav aria-label="Pages"><a href="#" data-p="orders">Orders</a><a href="#" data-p="supplier">Supplier</a><a href="#" data-p="expenses">Expenses</a><a href="#" data-p="profit">Profit</a></nav>
+<div id="bar"><div class="in"><nav aria-label="Pages"><a href="#" data-p="orders">Orders</a><a href="#" data-p="expenses">Expenses</a><a href="#" data-p="profit">Profit</a><a href="#" data-p="supplier">Supplier</a></nav>
 <div id="find"><input id="q" type="search" autocomplete="off" aria-label="Search"><button id="x" aria-label="Clear search" hidden>×</button></div></div></div>
 <main class="in"><div class="chips" id="chips"></div><div id="out"></div></main>
 <footer class="in">This page is for looking only. To change an order, change it in the Excel.</footer>
@@ -92,11 +92,11 @@ const hit=(o,q)=>{const t=norm(Object.values(o).filter(v=>typeof v==='string').j
 const wa=p=>{let n=p.replace(/\D/g,'').replace(/^(00)?961/,'').replace(/^0/,'');return /^\d{7,8}$/.test(n)?'961'+n:''};
 const T=(bad,a,b)=>`<span class="tag${bad?' no1':''}">${bad?a:b}</span>`;
 const dl=l=>'<dl>'+l.filter(r=>r[1]!==''&&r[1]!=null).map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')+'</dl>';
-const order=o=>{const s=S[o.id],ph=o.phone.split('/').map(p=>p.trim()).filter(Boolean);
+const order=o=>{const ph=o.phone.split('/').map(p=>p.trim()).filter(Boolean);
  return `<details class="card" name="o"><summary><span class="nm"><span class="no">${esc(num(o.id))}</span>${esc(o.name)}</span><span class="amt">${free(o)?'Free':usd(o.total)}</span>
 <span class="sub">${o.qty>1?o.qty+' hoodies, ':''}${esc(o.size)}, ${esc(o.color)} · ${esc(o.area)} · ${day(o.date,{day:'numeric',month:'short'})}</span>
-<span class="tags">${gone(o)?`<span class="tag">${esc(o.status)}</span>`:T(!o.paid,'Customer not paid',free(o)?'Free hoodie':'Customer paid')+T(o.status==='Pending','To deliver',esc(o.status))+T(!s||!s.paid,'Supplier not paid','Supplier paid')}</span></summary>
-<div class="more">${dl([['Phone',o.phone],['Design',o.design],['Notes',o.notes],['Area',o.area],['Date',day(o.date)],['Came from',o.channel],['Hoodie',o.hoodie],['Price',usd(o.price)+(o.qty>1?' × '+o.qty:'')],['Discount',o.discount?'-'+usd(o.discount):''],['Total',usd(o.total)+(o.paid?(o.payment?', paid by '+o.payment.toLowerCase():''):', not paid')],['Delivery fee',o.delivery?usd(o.delivery)+' to the driver':''],['Supplier',s?usd(s.cost)+(s.paid?', paid '+day(s.date)+(s.method?' by '+s.method:''):', not paid yet'):'Not in the supplier list yet'],['Profit',usd(o.profit)],['Split',D.partners.map((p,i)=>p[0].split(' ')[0]+' '+usd([o.elie,o.anthony][i])).join(', ')]])}
+<span class="tags">${gone(o)?`<span class="tag">${esc(o.status)}</span>`:T(!o.paid,'Customer not paid',free(o)?'Free hoodie':'Customer paid')+T(o.status==='Pending','To deliver',esc(o.status))}</span></summary>
+<div class="more">${dl([['Phone',o.phone],['Design',o.design],['Notes',o.notes],['Area',o.area],['Date',day(o.date)],['Came from',o.channel],['Hoodie',o.hoodie],['Price',usd(o.price)+(o.qty>1?' × '+o.qty:'')],['Discount',o.discount?'-'+usd(o.discount):''],['Total',usd(o.total)+(o.paid?(o.payment?', paid by '+o.payment.toLowerCase():''):', not paid')],['Delivery fee',o.delivery?usd(o.delivery)+' to the driver':''],['Profit',usd(o.profit)],['Split',D.partners.map((p,i)=>p[0].split(' ')[0]+' '+usd([o.elie,o.anthony][i])).join(', ')]])}
 <div class="act">${ph.map(p=>(wa(p)?`<a href="https://wa.me/${wa(p)}" target="_blank" rel="noopener">WhatsApp${ph.length>1?' '+esc(p):''}</a>`:'')+`<button data-copy="${esc(p)}">Copy ${ph.length>1?esc(p):'phone'}</button>`).join('')}</div></div></details>`};
 const none='<p class="none">Nothing found. Try another word, or clear the search and pick All.</p>';
 const tbl=(h,rows,tot)=>`<table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}${tot?`<tr class="t">${tot.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`:''}</tbody></table>`;
@@ -104,9 +104,9 @@ const bars=(l,f)=>{const m=Math.max(...l.map(r=>r[1]),1);return l.filter(r=>r[1]
 const V={
 orders(l){return `<p class="sum">${pl(l.length,'order')}, ${pl(sum(l.filter(o=>!gone(o)),'qty'),'hoodie')}, ${usd(sum(l.filter(o=>!gone(o)),'total'))}</p>`+(l.length?[...l].sort((a,b)=>b.id.localeCompare(a.id,'en',{numeric:true})).map(order).join(''):none)},
 supplier(l){if(!l.length)return none;const g={};l.forEach(o=>(g[o.paid?o.date:'~']??=[]).push(o));
- return Object.keys(g).sort().reverse().map(k=>`<h2>${k==='~'?'Still to pay':'Paid '+day(k)}: ${usd(sum(g[k],'cost'))}</h2>`+g[k].map(o=>`<div class="card row"><span class="nm"><span class="no">${esc(num(o.id))}</span>${esc(o.name)}</span><span class="amt">${usd(o.cost)}</span><span class="sub">${o.qty>1?o.qty+' × ':''}${esc(o.hoodie)}${o.paid?' · '+esc([o.by,o.method].filter(Boolean).join(', ')):''}</span></div>`).join('')).join('')},
+ const a=D.supplier;return tbl(['','Amount'],[['Paid to the supplier',usd(sum(a.filter(o=>o.paid),'cost'))],['Still to pay',usd(sum(a.filter(o=>!o.paid),'cost'))]],['All hoodies',usd(sum(a,'cost'))])+Object.keys(g).sort().reverse().map(k=>`<h2>${k==='~'?'Still to pay':'Paid '+day(k)}: ${usd(sum(g[k],'cost'))}</h2>`+g[k].map(o=>`<div class="card row"><span class="nm"><span class="no">${esc(num(o.id))}</span>${esc(o.name)}</span><span class="amt">${usd(o.cost)}</span><span class="sub">${o.qty>1?o.qty+' × ':''}${esc(o.hoodie)}${o.paid?' · '+esc([o.by,o.method].filter(Boolean).join(', ')):''}</span></div>`).join('')).join('')},
 expenses(l){return `<p class="sum">${pl(l.length,'line')}, ${usd(sum(l,'amount'))} in total</p>`+(l.length?[...l].sort((a,b)=>b.date.localeCompare(a.date)).map(o=>`<div class="card row"><span class="nm">${esc(o.what||o.cat)}</span><span class="amt">${usd(o.amount)}</span><span class="sub">${esc([day(o.date),o.cat,o.supplier,o.by].filter(Boolean).join(' · '))}</span>${o.notes?`<span class="sub">${esc(o.notes)}</span>`:''}</div>`).join(''):none)},
-profit(){const t=D.top,p=D.partners;return `<h2>Profit so far: ${usd(t['NET PROFIT'])}</h2>`+tbl(['','Amount'],[['Hoodie sales',usd(t.REVENUE)],['Hoodie costs',usd(-D.hoodieCosts)],...(D.deliveryUs?[['Delivery paid by us',usd(-D.deliveryUs)]]:[]),['Expenses',usd(-t.EXPENSES)]],['Profit',usd(t['NET PROFIT'])])
+profit(){const t=D.top,p=D.partners;return `<h2>Profit so far: ${usd(t['NET PROFIT'])}</h2>`+tbl(['','Amount'],[['Profit from hoodies',usd(D.salesProfit)],['Expenses',usd(-t.EXPENSES)]],['Profit',usd(t['NET PROFIT'])])
 +`<h2>Who gets what</h2>`+tbl(['','From paid orders','Waiting for payment','Total'],p.map(r=>[r[0],usd(r[2]),usd(r[3]),usd(r[1])]),['Both',usd(t['PROFIT PAID']),usd(t['PROFIT REMAINING']),usd(t['NET PROFIT'])])
 +`<h2>Month by month</h2>`+tbl(['Month','Orders','Sales','Expenses','Profit'],D.months.map(m=>[day(m[0],{month:'short',year:'numeric'}),m[1],usd(m[3]),usd(m[5]),usd(m[6])]))
 +`<div class="duo"><section><h2>Hoodies by size</h2>${bars(D.sizes,r=>r[1])}</section><section><h2>Hoodies by price</h2>${bars(D.hoodies,r=>r[1])}</section><section><h2>Sales by channel</h2>${bars(D.channels.map(c=>[c[0],c[2]]),r=>usd(r[1]))}</section></div>`}};
@@ -140,7 +140,7 @@ const load=async()=>{if(!key)return lock('');let r;
  d=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12))))}catch{try{localStorage.removeItem('mudkey')}catch{}return lock('This link is old or not complete.')}
  last=r;D=d;document.querySelector('h1').textContent='Orders and money';S={};d.supplier.forEach(s=>S[s.id]=s);
  const n=d.orders.filter(o=>o.status==='Pending').length;
- $('todo').innerHTML=[['orders unpaid',usd(d.top['STILL TO COLLECT']),'to collect from customers'],['supplier unpaid',usd(d.top['OWED TO SUPPLIER']),'to pay the supplier'],['orders deliver',n,n===1?'order to deliver':'orders to deliver']].map(r=>`<button data-go="${r[0]}"><span class="big">${r[1]}</span>${r[2]}</button>`).join('');
+ $('todo').innerHTML=[['orders unpaid',usd(d.top['STILL TO COLLECT']),'to collect from customers'],['orders deliver',n,n===1?'order to deliver':'orders to deliver']].map(r=>`<button data-go="${r[0]}"><span class="big">${r[1]}</span>${r[2]}</button>`).join('');
  $('saved').textContent='Numbers from the Excel saved on '+new Date(d.saved).toLocaleString('en-GB',{timeZone:'Asia/Beirut',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
  draw()};
 load();document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
