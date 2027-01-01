@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>MUDSAINTS</title>
-<meta name="build" content="4a13d1a643e0"><meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#120c0b">
+<meta name="build" content="d335f4afe18c"><meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#120c0b">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'unsafe-inline';style-src 'unsafe-inline';font-src data:;base-uri 'none';form-action 'none'">
 <meta property="og:title" content="MUDSAINTS"><meta property="og:description" content="Private page">
 <meta name="apple-mobile-web-app-title" content="MUDSAINTS"><meta name="application-name" content="MUDSAINTS">
@@ -17,7 +17,10 @@
 html{scroll-padding-top:130px}
 body{color-scheme:dark;margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
 .in{max-width:920px;margin:auto;padding-inline:16px}
-header{background:linear-gradient(#120c0b99,#120c0b00 45%,#120c0b),url(sunset.jpg) center 58%/cover;padding:26px 0 18px}
+header{position:relative;isolation:isolate;overflow:hidden;padding:26px 0 18px}
+#sky{position:absolute;inset:0;z-index:-1}#sky::before{content:"";position:absolute;inset:-6%;background:url(sunset.jpg) center 58%/cover;animation:drive 16s ease-in-out infinite alternate}
+#sky::after{content:"";position:absolute;inset:0;background:linear-gradient(#120c0b99,#120c0b00 45%,#120c0b)}
+#sky i{position:absolute;left:-12px;width:var(--s);height:var(--s);border-radius:50%;background:#ffd9a0;opacity:0;animation:dust var(--d) linear var(--w) infinite}
 header img{display:block;width:min(250px,64vw);height:auto}
 h1{font-size:17px;font-weight:600;margin:8px 0 38px;text-shadow:0 1px 6px #120c0b}
 h2{font:700 25px/1.1 "Barlow Condensed",Barlow,sans-serif;margin:30px 0 10px}
@@ -84,16 +87,16 @@ main{min-height:72vh;touch-action:pan-y;will-change:transform}#chips{touch-actio
 button,.act a{transition:transform .15s,background .2s,border-color .2s}button:active,.act a:active{transform:scale(.97)}
 #cols button{transition:transform .15s}#cols [aria-expanded=true] img{animation:pop .3s cubic-bezier(.2,.8,.2,1)}
 #menu:not([hidden]){animation:drop .18s ease-out;transform-origin:100% 0}
-#dlg[open]:not(.bye){animation:pop .28s cubic-bezier(.2,.9,.25,1.1)}#dlg[open]::backdrop{animation:fade .2s}#dlg.bye::backdrop{opacity:0;transition:opacity .15s}
-#out.show .card,#out.show #cols button,#out.show tr{animation:rise .38s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,14)*28ms)}
-#out.show .b i{animation:grow .6s cubic-bezier(.2,.8,.2,1) backwards;transform-origin:0 0;animation-delay:.12s}
-header img{animation:slide .6s cubic-bezier(.2,.8,.2,1)}#todo button{animation:rise .5s cubic-bezier(.2,.8,.2,1) backwards}#todo button+button{animation-delay:.08s}
-@keyframes rise{from{opacity:0;transform:translateY(18px)}}@keyframes pop{from{opacity:0;transform:translateY(30px) scale(.94)}}@keyframes fade{from{opacity:0}}
-@keyframes drop{from{opacity:0;transform:scale(.9) translateY(-6px)}}@keyframes grow{from{transform:scaleX(0)}}@keyframes slide{from{opacity:0;transform:translateX(-30px)}}
+#dlg[open]::backdrop{animation:fade .2s}#dlg.bye::backdrop{opacity:0;transition:opacity .15s}
+#out.show .card,#out.show #cols button,#out.show tr{animation:side .55s cubic-bezier(.16,.9,.25,1) backwards;animation-delay:calc(var(--i,14)*55ms)}
+#out.show .b i{animation:grow .9s cubic-bezier(.16,.9,.25,1) backwards;transform-origin:0 0;animation-delay:.2s}
+header img{animation:slide .9s cubic-bezier(.16,.9,.25,1)}#todo button{animation:rise .6s cubic-bezier(.16,.9,.25,1) backwards}#todo button+button{animation-delay:.14s}
+@keyframes rise{from{opacity:0;transform:translateY(34px)}}@keyframes side{from{opacity:0;transform:translateX(calc(var(--dir,1)*90px))}}@keyframes drive{from{transform:translateX(-2.5%)}to{transform:translateX(2.5%) scale(1.09)}}@keyframes dust{10%{opacity:.75}70%{opacity:.5}to{opacity:0;transform:translate(min(100vw,920px),-70px)}}@keyframes pop{from{opacity:0;transform:translateY(30px) scale(.94)}}@keyframes fade{from{opacity:0}}
+@keyframes drop{from{opacity:0;transform:scale(.9) translateY(-6px)}}@keyframes grow{from{transform:scaleX(0)}}@keyframes slide{from{opacity:0;transform:translateX(-110%)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after,::backdrop{animation:none!important;transition:none!important}}
 footer{color:var(--dim);font-size:14px;padding:28px 0 50px}
 </style></head><body>
-<header><div class="in"><img src="logo.png" width="624" height="70" alt="MUDSAINTS"><h1>&nbsp;</h1>
+<header><div id="sky" aria-hidden="true"></div><div class="in"><img src="logo.png" width="624" height="70" alt="MUDSAINTS"><h1>&nbsp;</h1>
 <div id="todo"></div><p id="saved"></p><p id="warn"></p></div></header>
 <div id="bar"><div class="in"><nav aria-label="Pages"><span id="ink"></span><a href="#" data-p="orders">Orders</a><a href="#" data-p="expenses">Expenses</a><a href="#" data-p="profit">Profit</a><a href="#" data-p="supplier">Supplier</a><button id="dots" aria-label="More" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button><div id="menu" hidden><a href="#" data-p="colors">Colors</a></div></nav>
 <div id="find"><input id="q" type="search" autocomplete="off" aria-label="Search"><button id="x" aria-label="Clear search" hidden>×</button></div></div></div>
@@ -149,8 +152,11 @@ profit(){const t=D.top,p=D.partners;return `<h2>Profit so far: ${usd(t['NET PROF
 +`<h2>Month by month</h2>`+tbl(['Month','Orders','Sales','Expenses','Profit'],D.months.map(m=>[day(m[0],{month:'short',year:'numeric'}),m[1],usd(m[3]),usd(m[5]),usd(m[6])]))
 +`<div class="duo"><section><h2>Hoodies by size</h2>${bars(D.sizes,r=>r[1])}</section><section><h2>Hoodies by price</h2>${bars(D.hoodies,r=>r[1])}</section><section><h2>Sales by channel</h2>${bars(D.channels.map(c=>[c[0],c[2]]),r=>usd(r[1]))}</section></div>`}};
 // Only STEP rows go on the page at first; more are added when the end of the list comes near
+const calm=matchMedia('(prefers-reduced-motion:reduce)'),ease='cubic-bezier(.16,.9,.25,1)';
+// A row that scrolls into view moves up into its place, once. Rows already in view are left alone
+const far=new WeakSet(),seen=new IntersectionObserver(l=>{for(const e of l){if(!e.isIntersecting){far.add(e.target);continue}seen.unobserve(e.target);if(far.has(e.target)&&e.boundingClientRect.top>0)e.target.animate([{transform:'translateY(70px) scale(.9)',opacity:0},{transform:'none',opacity:1}],{duration:480,easing:ease})}});
 const STEP=30;let rows=[],one,shown=0;
-const more=n=>{const part=rows.slice(shown,shown+n);shown+=part.length;$('out').insertAdjacentHTML('beforeend',part.map(one).join(''));io.unobserve($('end'));if(shown<rows.length)io.observe($('end'))};
+const more=n=>{const part=rows.slice(shown,shown+n),had=$('out').childElementCount;shown+=part.length;$('out').insertAdjacentHTML('beforeend',part.map(one).join(''));if(!calm.matches)[...$('out').children].slice(had).forEach(e=>seen.observe(e));io.unobserve($('end'));if(shown<rows.length)io.observe($('end'))};
 const io=new IntersectionObserver(e=>{if(e.some(x=>x.isIntersecting)&&shown<rows.length)more(STEP)},{rootMargin:'900px'});
 const draw=(n=STEP)=>{const src={orders:D.orders,supplier:D.supplier,expenses:D.expenses}[page],q=(st.q[page]||'').trim(),f=st.f[page]||'all';
  document.querySelectorAll('nav a').forEach(a=>a.dataset.p===page?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
@@ -158,11 +164,16 @@ const draw=(n=STEP)=>{const src={orders:D.orders,supplier:D.supplier,expenses:D.
  const c=src?Object.entries(F[page]).filter(([k,v])=>k==='all'||src.some(v[1])):[];
  $('chips').innerHTML=c.length>1?c.map(([k,v])=>`<button data-f="${k}" aria-pressed="${k===f}">${v[0]} ${src.filter(v[1]).length}</button>`).join(''):'';
  const v=V[page](src?src.filter(o=>(F[page][f]||F[page].all)[1](o)&&(!q||hit(o,q))):0),list=Array.isArray(v);
- $('out').innerHTML=list?v[0]+(v[1].length?'':none):v;rows=list?v[1]:[];one=list?v[2]:String;shown=0;more(n)};
-const count=()=>{if(calm.matches)return;document.querySelectorAll('#todo .big').forEach(e=>{const end=e.textContent,n=+end.replace(/[^\d.]/g,'');if(!n)return;const t0=performance.now(),f=t=>{const k=Math.min(1,(t-t0)/700),v=Math.round(n*(1-(1-k)**3));e.textContent=k<1?(end[0]==='$'?'$':'')+v.toLocaleString('en-US'):end;if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)})};
-const open=id=>{const o=D.orders.find(x=>x.id===id);if(!o)return;$('det').innerHTML=detail(o);$('dlg').showModal();$('dlg').focus();$('dlg').scrollTop=0;document.body.classList.add('open')};
+ seen.disconnect();$('out').innerHTML=list?v[0]+(v[1].length?'':none):v;rows=list?v[1]:[];one=list?v[2]:String;shown=0;more(n)};
+const roll=l=>{if(calm.matches)return;l.forEach(e=>{const end=e.textContent,m=/[\d,]+(\.\d+)?/.exec(end);if(!m)return;const n=+m[0].replace(/,/g,''),t0=performance.now(),f=t=>{const k=Math.min(1,Math.max(0,(t-t0)/1100)),v=Math.round(n*(1-(1-k)**3));e.textContent=k<1?end.replace(m[0],v.toLocaleString('en-US')):end;if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)})};
+const count=()=>roll(document.querySelectorAll('#todo .big'));
+// Dust in the sunset, and the picture moves slower than the page
+$('sky').innerHTML=Array.from({length:16},(_,i)=>`<i style="--s:${2+i%4}px;--d:${7+i*5%8}s;--w:${-i*1.3}s;top:${25+i*37%65}%"></i>`).join('');
+addEventListener('scroll',()=>{if(!calm.matches&&scrollY<400)$('sky').style.transform=`translateY(${scrollY*.35}px)`},{passive:true});
+const open=(id,el)=>{const o=D.orders.find(x=>x.id===id);if(!o)return;$('det').innerHTML=detail(o);$('dlg').showModal();$('dlg').focus();$('dlg').scrollTop=0;document.body.classList.add('open');
+ if(el&&!calm.matches){const a=el.getBoundingClientRect(),d=$('dlg'),b=d.getBoundingClientRect();d.animate([{transform:`translate(${a.left+a.width/2-b.left-b.width/2}px,${a.top+a.height/2-b.top-b.height/2}px) scale(${a.width/b.width},${a.height/b.height})`,opacity:.3},{transform:'none',opacity:1}],{duration:420,easing:ease});
+  [...d.querySelectorAll('dt,dd,.act>*')].forEach((e,i)=>e.animate([{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],{duration:340,delay:120+i*16,easing:ease,fill:'backwards'}))}};
 const ORDER=['orders','expenses','profit','supplier','colors'];
-const calm=matchMedia('(prefers-reduced-motion:reduce)'),ease='cubic-bezier(.2,.8,.2,1)';
 const spot=p=>{const e=p==='colors'?$('dots'):document.querySelector(`nav a[data-p=${p}]`);return[e.offsetLeft,e.offsetWidth]};
 // The orange line under the page names; t from 0 to 1 is how far a swipe has gone towards page b
 const ink=(a,b,t=0)=>{if($('bar').hidden)return;const x=spot(a),y=b?spot(b):x,m=i=>x[i]+(y[i]-x[i])*t;$('ink').style.transform=`translateX(${m(0)}px) scaleX(${m(1)/100})`;$('ink').classList.toggle('drag',!!b)};
@@ -173,9 +184,9 @@ const go=async(p,from=0)=>{if(p===page||busy||!D)return;const d=ORDER.indexOf(p)
  if(calm.matches){page=p;route();top0();return}
  busy=1;ink(p);
  try{await box.animate([{transform:`translateX(${from}px)`,opacity:1-Math.min(.5,Math.abs(from)/600)},{transform:`translateX(${-d*innerWidth*.45}px)`,opacity:0}],{duration:130,easing:'ease-in',fill:'forwards'}).finished}catch{}
- page=p;route();top0();enter();box.getAnimations().forEach(a=>a.cancel());box.style.transform='';
- box.animate([{transform:`translateX(${d*innerWidth*.45}px)`,opacity:0},{transform:'none',opacity:1}],{duration:300,easing:ease});busy=0};
-const enter=()=>{const o=$('out');o.classList.remove('show');void o.offsetWidth;o.classList.add('show');[...o.querySelectorAll('.card,#cols button,tr,.b')].slice(0,14).forEach((e,i)=>e.style.setProperty('--i',i));setTimeout(()=>o.classList.remove('show'),900)};
+ page=p;route();top0();enter(d);box.getAnimations().forEach(a=>a.cancel());box.style.transform='';
+ box.animate([{transform:`translateX(${d*innerWidth*.45}px)`,opacity:0},{transform:'none',opacity:1}],{duration:380,easing:ease});busy=0};
+const enter=(d=1)=>{const o=$('out');o.style.setProperty('--dir',d);if(page==='profit')roll(o.querySelectorAll('h2:first-child,.b b'));o.classList.remove('show');void o.offsetWidth;o.classList.add('show');[...o.querySelectorAll('.card,#cols button,tr,.b')].slice(0,14).forEach((e,i)=>e.style.setProperty('--i',i));setTimeout(()=>o.classList.remove('show'),1500)};
 // Swipe left or right anywhere on the list
 let sw=null;
 box.addEventListener('touchstart',e=>{const t=e.touches[0];sw=!D||e.touches.length>1||busy||t.clientX<22||e.target.closest('#chips,input')?null:{x:t.clientX,y:t.clientY,dx:0,t:Date.now()}},{passive:true});
@@ -201,7 +212,7 @@ $('todo').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(
 const shut=async()=>{const d=$('dlg');if(!calm.matches)try{d.classList.add('bye');await d.animate([{transform:'none',opacity:1},{transform:'translateY(24px) scale(.96)',opacity:0}],{duration:150,easing:'ease-in'}).finished}catch{}d.classList.remove('bye');d.close()};
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg')||e.target.closest('#shut'))shut()});
 $('dlg').addEventListener('close',()=>{document.body.classList.remove('open');$('det').textContent=''});
-$('out').addEventListener('click',e=>{const c=e.target.closest('[data-id]');if(c)return open(c.dataset.id);const z=e.target.closest('#cols button');if(z){const on=z.getAttribute('aria-expanded')==='true';document.querySelectorAll('#cols button').forEach(x=>x.setAttribute('aria-expanded',x===z&&!on));z.scrollIntoView({block:'nearest'});return}});
+$('out').addEventListener('click',e=>{const c=e.target.closest('[data-id]');if(c)return open(c.dataset.id,c);const z=e.target.closest('#cols button');if(z){const on=z.getAttribute('aria-expanded')==='true';document.querySelectorAll('#cols button').forEach(x=>x.setAttribute('aria-expanded',x===z&&!on));z.scrollIntoView({block:'nearest'});return}});
 $('det').addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;const w=b.textContent;try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='Copied'}catch{b.textContent=b.dataset.copy}setTimeout(()=>b.textContent=w,1600)});
 route();
 // The key sits after "#" in the private link. Browsers never send that part to the server.
