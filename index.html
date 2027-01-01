@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>MUDSAINTS</title>
-<meta name="build" content="d335f4afe18c"><meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#120c0b">
+<meta name="build" content="b77fef8a0b34"><meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#120c0b">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'unsafe-inline';style-src 'unsafe-inline';font-src data:;base-uri 'none';form-action 'none'">
 <meta property="og:title" content="MUDSAINTS"><meta property="og:description" content="Private page">
 <meta name="apple-mobile-web-app-title" content="MUDSAINTS"><meta name="application-name" content="MUDSAINTS">
@@ -238,6 +238,7 @@ const load=async()=>{if(!key)return lock('');let r;
  try{d=JSON.parse(await plain(await unlock(r)))}catch{return lock('This link is old or not complete.')}
  const first=!D;last=r;D=d;document.querySelector('h1').textContent='Orders and money';S={};const num0=o=>+o.id.replace(/\D/g,'');d.orders.sort((a,b)=>b.date<a.date?-1:b.date>a.date?1:num0(b)-num0(a));d.expenses.sort((a,b)=>b.date.localeCompare(a.date));
  const n=d.orders.filter(o=>o.status==='Pending').length;
+ d.orders.forEach(o=>o.color=o.color.replace(/off.?white/i,'White').trim());
  $('todo').innerHTML=[['orders unpaid',usd(d.top['STILL TO COLLECT']),'to collect from customers'],['orders deliver',n,n===1?'order to deliver':'orders to deliver']].map(r=>`<button data-go="${r[0]}"><span class="big">${r[1]}</span>${r[2]}</button>`).join('');
  $('saved').textContent='Numbers from the Excel saved on '+new Date(d.saved).toLocaleString('en-GB',{timeZone:'Asia/Beirut',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
  $('warn').textContent=d.warn?'Check the Excel: '+d.warn:'';
